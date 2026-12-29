@@ -11,6 +11,15 @@
       '<textarea id="com" maxlength="500" rows="3" placeholder="Votre commentaire (sans votre nom)" style="width:100%;box-sizing:border-box;font:inherit;padding:.6rem;margin:.8rem 0"></textarea>' +
       '<button type="button" class="btn v" id="env-avis">Envoyer mon avis</button><p id="etat-avis" role="status"></p><h3>Commentaires des étudiants</h3><div id="liste-avis"></div></div>';
     (document.querySelector('main') || document.body).appendChild(s);
+    // Barre « en ligne » et « s’abonner » tout en haut, sur une seule ligne
+    var barre = document.createElement('div');
+    barre.style.cssText = 'display:flex;gap:.5rem;justify-content:center;align-items:center;flex-wrap:wrap;padding:.4rem';
+    var ligne = s.querySelector('#nb-enligne').parentNode, abo = s.querySelector('#abo'), ancien = abo.parentNode;
+    ligne.style.margin = abo.style.margin = '0';
+    ligne.style.fontSize = abo.style.fontSize = '.85rem';
+    ligne.style.padding = abo.style.padding = '.35rem .8rem';
+    barre.append(ligne, abo); ancien.remove();
+    (document.querySelector('main') || document.body).prepend(barre);
     var el = function (id) { return document.getElementById(id); }, note = 0;
     [1, 2, 3, 4, 5].forEach(function (n) {
       var b = document.createElement('button');
