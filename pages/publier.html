@@ -2,7 +2,7 @@
 <body data-page="dashboard" data-mod=""><header><div class="wrap nav"><a class="logo" href="../index.html">💙 Campus Santé Connecté</a><button id="burger" aria-label="Menu" aria-expanded="false">☰</button><nav class="menu" id="menu"><a class="l" href="../index.html">Accueil</a><a class="l" href="../index.html#themes">Thématiques</a><a class="l" href="scenarios.html">Situations</a><a class="l" href="orientation.html">Orientation</a><a class="l" href="questions.html">Questions</a><a class="l" href="ressources.html">Ressources</a><a class="l" href="quiz.html">Quiz</a><a class="l" href="dashboard.html">Tableau de bord</a></nav></div></header>
 <main><section><div class="wrap"><h1>Publier une actualité</h1>
 <form id="connexion" class="card"><label>E-mail<input id="email" type="email" required style="display:block;width:100%;box-sizing:border-box;font:inherit;padding:.6rem;margin:.3rem 0 1rem"></label><label>Mot de passe<input id="mdp" type="password" required style="display:block;width:100%;box-sizing:border-box;font:inherit;padding:.6rem;margin:.3rem 0 1rem"></label><button class="btn v">Se connecter</button></form>
-<form id="actu" class="card" hidden><label>Titre<input id="titre" required maxlength="120" style="display:block;width:100%;box-sizing:border-box;font:inherit;padding:.6rem;margin:.3rem 0 1rem"></label><label>Date<input id="date" type="date" style="display:block;width:100%;box-sizing:border-box;font:inherit;padding:.6rem;margin:.3rem 0 1rem"></label><label>Lieu<input id="lieu" maxlength="120" style="display:block;width:100%;box-sizing:border-box;font:inherit;padding:.6rem;margin:.3rem 0 1rem"></label><label>Description<textarea id="texte" required maxlength="1000" rows="5" style="display:block;width:100%;box-sizing:border-box;font:inherit;padding:.6rem;margin:.3rem 0 1rem"></textarea></label><button class="btn v">Publier</button></form>
+<form id="actu" class="card" hidden><label>Titre<input id="titre" required maxlength="120" style="display:block;width:100%;box-sizing:border-box;font:inherit;padding:.6rem;margin:.3rem 0 1rem"></label><label>Date<input id="date" type="date" style="display:block;width:100%;box-sizing:border-box;font:inherit;padding:.6rem;margin:.3rem 0 1rem"></label><label>Lieu<input id="lieu" maxlength="120" style="display:block;width:100%;box-sizing:border-box;font:inherit;padding:.6rem;margin:.3rem 0 1rem"></label><label>Description<textarea id="texte" required maxlength="1000" rows="5" style="display:block;width:100%;box-sizing:border-box;font:inherit;padding:.6rem;margin:.3rem 0 1rem"></textarea></label><label>Photo ou vidéo (facultatif, 20 Mo maximum)<input id="media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" style="display:block;width:100%;margin:.3rem 0 1rem"></label><button class="btn v">Publier</button></form>
 <p id="etat" role="status"></p><div id="liste"></div><button id="sortie" class="btn o" hidden>Se déconnecter</button></div></section></main>
 <script src="../js/campus.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="../js/supabase-config.js"></script>
@@ -19,7 +19,8 @@ async function lister() {
     x.onclick = async () => {
       if (!confirm('Supprimer cette actualité ?')) return;
       const r = await sbClient.from('actualites').delete().eq('id', n.id).select('id');
-      if (r.error || !r.data.length) dire('Suppression impossible.'); else lister();
+      if (r.error || !r.data.length) dire('Suppression impossible.');
+      else { if (n.media) await sbClient.storage.from('actus').remove([n.media]); lister(); }
     };
     return a;
   }));
@@ -37,8 +38,18 @@ get('connexion').onsubmit = async e => {
 };
 get('actu').onsubmit = async e => {
   e.preventDefault();
-  const { error } = await sbClient.from('actualites').insert({ titre: get('titre').value.trim(), date_activite: get('date').value || null, lieu: get('lieu').value.trim() || null, texte: get('texte').value.trim() });
-  if (error) return dire('Publication impossible.');
+  const f = get('media').files[0], bouton = get('actu').querySelector('button');
+  if (f && f.size > 20 * 1024 * 1024) return dire('Fichier trop lourd (20 Mo maximum).');
+  bouton.disabled = true; dire('Envoi en cours…');
+  let chemin = null;
+  if (f) {
+    chemin = Date.now() + '.' + f.name.split('.').pop().toLowerCase();
+    const envoi = await sbClient.storage.from('actus').upload(chemin, f);
+    if (envoi.error) { bouton.disabled = false; return dire('Envoi du fichier impossible.'); }
+  }
+  const { error } = await sbClient.from('actualites').insert({ media: chemin, titre: get('titre').value.trim(), date_activite: get('date').value || null, lieu: get('lieu').value.trim() || null, texte: get('texte').value.trim() });
+  bouton.disabled = false;
+  if (error) { if (chemin) await sbClient.storage.from('actus').remove([chemin]); return dire('Publication impossible.'); }
   get('actu').reset(); dire('Actualité publiée.'); lister();
 };
 get('sortie').onclick = async () => { await sbClient.auth.signOut(); location.reload(); };
