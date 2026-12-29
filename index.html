@@ -76,6 +76,14 @@ document.querySelectorAll('main .card').forEach(function(c){
     const a = make('article', ''); a.className = 'card'; a.style.margin = '.5rem 0';
     const infos = [n.date_activite && new Date(n.date_activite).toLocaleDateString('fr-FR'), n.lieu].filter(Boolean).join(' · ');
     a.append(make('h3', n.titre), make('p', infos), make('p', n.texte));
+    if (n.media) {
+      const video = /\.(mp4|webm)$/.test(n.media);
+      const m = document.createElement(video ? 'video' : 'img');
+      m.src = 'https://arezihsfbkqzbvmgntdm.supabase.co/storage/v1/object/public/actus/' + encodeURIComponent(n.media);
+      m.style.cssText = 'display:block;width:100%;height:auto;border-radius:12px';
+      if (video) { m.controls = true; m.preload = 'metadata'; m.playsInline = true; } else { m.alt = n.titre; m.loading = 'lazy'; }
+      a.append(m);
+    }
     return a;
   }));
 })().catch(() => {});
