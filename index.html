@@ -1,6 +1,23 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Accueil — Campus Santé Connecté</title>
 <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/dashboard.css"><link rel="stylesheet" href="css/responsive.css"><link rel="stylesheet" href="css/campus.css">
-<style>.det{margin-top:10px;text-align:left}.det summary{cursor:pointer;font-weight:700;color:#0B6FA4;padding:6px 0}.det h4{margin:12px 0 4px;font-size:.95rem}.det ul{margin:4px 0 4px 18px;padding:0}.det li{margin:2px 0;font-size:.9rem}.det p{font-size:.9rem;margin:4px 0}.card.mod{display:flex;flex-direction:column}.card.mod .btn{align-self:flex-start;margin-top:8px}</style><script src="js/acces.js"></script><script src="js/communaute.js"></script></head>
+<style>.det{margin-top:10px;text-align:left}.det summary{cursor:pointer;font-weight:700;color:#0B6FA4;padding:6px 0}.det h4{margin:12px 0 4px;font-size:.95rem}.det ul{margin:4px 0 4px 18px;padding:0}.det li{margin:2px 0;font-size:.9rem}.det p{font-size:.9rem;margin:4px 0}.card.mod{display:flex;flex-direction:column}.card.mod .btn{align-self:flex-start;margin-top:8px}</style><script src="js/acces.js"></script><script src="js/communaute.js"></script><style>
+.hero{padding:1rem 0}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:.75rem;align-items:center}
+.hero h1{font-size:clamp(1.3rem,6vw,2.6rem);margin:0 0 .4rem}
+.hero p{font-size:.9rem;margin:0 0 .6rem}
+.hero .btn,.hero .btn.big{display:block;text-align:center;font-size:.85rem;padding:.55rem .6rem;margin:0 0 .4rem}
+#actualites{padding:.75rem 0}
+#actualites h2{font-size:1.2rem;margin:0 0 .5rem}
+#actualites .wrap{display:flex;gap:.75rem;overflow-x:auto;align-items:flex-start;flex-wrap:wrap}
+#actualites h2,#actualites .wrap>p{flex:0 0 100%}
+#actualites .wrap:has(article){flex-wrap:nowrap;flex-direction:column}
+#actualites .rangee{display:flex;gap:.75rem;overflow-x:auto;width:100%;scroll-snap-type:x mandatory}
+#actualites article{flex:0 0 80%;max-width:320px;padding:.8rem;scroll-snap-align:start;margin:0!important}
+#actualites article h3{font-size:1rem;margin:0}
+#actualites article p{font-size:.85rem;margin:.3rem 0}
+#actualites article img,#actualites article video{height:160px!important;object-fit:contain}
+</style>
+</head>
 <body data-mod="" data-role=""><header><div class="wrap nav"><a class="logo" href="index.html">💙 Campus Santé Connecté</a><button id="burger" aria-label="Menu" aria-expanded="false">☰</button><nav class="menu" id="menu"><a class="l" href="index.html">Accueil</a><a class="l" href="index.html#themes">Thématiques</a><a class="l" href="pages/scenarios.html">Situations</a><a class="l" href="pages/orientation.html">Orientation</a><a class="l" href="pages/questions.html">Questions</a><a class="l" href="pages/ressources.html">Ressources</a><a class="l" href="pages/quiz.html">Quiz</a><a class="l" href="pages/dashboard.html">Tableau de bord</a></nav></div></header>
 <main>
 <section class="alt" id="actualites"><div class="wrap"><h2>Actualités du club</h2><p>Actualités à venir : retrouvez bientôt ici les activités du Club de santé universitaire.</p></div></section>
@@ -72,7 +89,8 @@ document.querySelectorAll('main .card').forEach(function(c){
   if (!actus.length) return;
   const bloc = document.querySelector('#actualites .wrap');
   const make = (tag, t) => Object.assign(document.createElement(tag), { textContent: t });
-  bloc.replaceChildren(make('h2', 'Actualités du club'), ...actus.map(n => {
+  const rangee = make('div', ''); rangee.className = 'rangee';
+  rangee.append(...actus.map(n => {
     const a = make('article', ''); a.className = 'card'; a.style.margin = '.5rem 0';
     const infos = [n.date_activite && new Date(n.date_activite).toLocaleDateString('fr-FR'), n.lieu].filter(Boolean).join(' · ');
     a.append(make('h3', n.titre), make('p', infos), make('p', n.texte));
@@ -86,6 +104,7 @@ document.querySelectorAll('main .card').forEach(function(c){
     }
     return a;
   }));
+  bloc.replaceChildren(make('h2', 'Actualités du club'), rangee);
 })().catch(() => {});
 </script>
 </body></html>
