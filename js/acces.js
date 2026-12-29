@@ -25,7 +25,7 @@
     if (document.getElementById('sortie-etudiant')) return;
     var b = document.createElement('button');
     b.id = 'sortie-etudiant'; b.type = 'button'; b.textContent = 'Se déconnecter';
-    b.style.cssText = 'position:fixed;left:1rem;bottom:1rem;z-index:9998;font:inherit;padding:.6rem 1rem;border:0;border-radius:10px;background:#c0392b;color:#fff';
+    b.style.cssText = 'display:block;margin:1rem auto;font:inherit;font-size:.85rem;padding:.4rem .8rem;border:0;border-radius:10px;background:#c0392b;color:#fff';
     b.onclick = function () {
       try { localStorage.removeItem('acces'); } catch (e) {}
       history.replaceState(null, '', location.pathname);
